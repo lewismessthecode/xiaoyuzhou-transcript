@@ -36,9 +36,9 @@ describe("createApp", () => {
         title: "旋子：AI时代如何引流获客？",
         podcastTitle: "搞钱女孩"
       },
-      transcript: transcriptResult.formatted,
-      rawTranscript: transcriptResult.rawTranscript
+      transcript: transcriptResult.formatted
     });
+    expect(response.body.rawTranscript).toBeUndefined();
   });
 
   it("returns an actionable validation error for missing input", async () => {

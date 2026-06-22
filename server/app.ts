@@ -36,8 +36,7 @@ export function createApp(options: CreateAppOptions = {}): Express {
       const result = await transcriptService(input);
       response.json({
         episode: result.episode,
-        transcript: result.formatted,
-        rawTranscript: result.rawTranscript
+        transcript: result.formatted
       });
     } catch (error) {
       const appError = toAppError(error);
