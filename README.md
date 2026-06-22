@@ -40,21 +40,86 @@ http://127.0.0.1:5173
 
 ## Credentials
 
-The app supports either `.env` variables or the OpenCLI-compatible credential file at:
+The app supports two credential sources:
+
+1. `.env` in this project
+2. OpenCLI-compatible credential file at:
 
 ```text
 ~/.opencli/xiaoyuzhou.json
 ```
 
-Environment variables:
+Use `.env` first if you are setting this up manually.
+
+### `.env` Setup
+
+Create `.env` from the example:
 
 ```bash
-XIAOYUZHOU_ACCESS_TOKEN=
-XIAOYUZHOU_REFRESH_TOKEN=
-XIAOYUZHOU_EXPIRES_AT=
-XIAOYUZHOU_DEVICE_ID=
-XIAOYUZHOU_DEVICE_PROPERTIES=
+cp .env.example .env
 ```
+
+Then fill it like this:
+
+```bash
+XIAOYUZHOU_ACCESS_TOKEN=<access-token>
+XIAOYUZHOU_REFRESH_TOKEN=<refresh-token>
+XIAOYUZHOU_EXPIRES_AT=
+XIAOYUZHOU_DEVICE_ID=<device-id>
+XIAOYUZHOU_DEVICE_PROPERTIES=
+PORT=5173
+HOST=127.0.0.1
+```
+
+Field guide:
+
+| Field | Required | What to put |
+| --- | --- | --- |
+| `XIAOYUZHOU_ACCESS_TOKEN` | Recommended | The current `x-jike-access-token` from your own Xiaoyuzhou session. It may expire quickly. |
+| `XIAOYUZHOU_REFRESH_TOKEN` | Recommended | The `x-jike-refresh-token`. If this is present, the app can refresh expired access tokens. |
+| `XIAOYUZHOU_EXPIRES_AT` | Optional | Token expiry timestamp in milliseconds. Leave empty if unsure. |
+| `XIAOYUZHOU_DEVICE_ID` | Recommended | The `x-jike-device-id` associated with the session. |
+| `XIAOYUZHOU_DEVICE_PROPERTIES` | Optional | The `x-jike-device-properties` header value. Leave empty if you do not have it. |
+| `PORT` | Optional | Local server port. Default is `5173`. |
+| `HOST` | Optional | Keep `127.0.0.1` for local-only access. |
+
+Minimum practical setup:
+
+```bash
+XIAOYUZHOU_REFRESH_TOKEN=<refresh-token>
+XIAOYUZHOU_DEVICE_ID=<device-id>
+HOST=127.0.0.1
+PORT=5173
+```
+
+Best setup:
+
+```bash
+XIAOYUZHOU_ACCESS_TOKEN=<access-token>
+XIAOYUZHOU_REFRESH_TOKEN=<refresh-token>
+XIAOYUZHOU_DEVICE_ID=<device-id>
+XIAOYUZHOU_DEVICE_PROPERTIES=
+HOST=127.0.0.1
+PORT=5173
+```
+
+After editing `.env`, restart the dev server:
+
+```bash
+npm run dev
+```
+
+Then open:
+
+```text
+http://127.0.0.1:5173
+```
+
+Important: do not commit `.env`. It is already ignored by git.
+
+### OpenCLI-Compatible File
+
+If you already use OpenCLI, this app can read the same file:
 
 OpenCLI-compatible JSON:
 
