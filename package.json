@@ -8,10 +8,12 @@
     "build": "tsc --noEmit && vite build",
     "start": "NODE_ENV=production tsx server/index.ts",
     "test": "vitest run --passWithNoTests",
-    "scan:secrets": "node scripts/scan-secrets.mjs"
+    "scan:secrets": "node scripts/scan-secrets.mjs",
+    "check:credentials": "node scripts/check-credentials.mjs"
   },
   "dependencies": {
     "@vitejs/plugin-react": "^5.1.1",
+    "dotenv": "^17.4.2",
     "express": "^5.2.1",
     "lucide-react": "^0.561.0",
     "react": "^19.2.3",

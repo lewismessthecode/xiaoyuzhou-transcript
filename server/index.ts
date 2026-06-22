@@ -1,3 +1,4 @@
+import "dotenv/config";
 import { existsSync } from "node:fs";
 import { createServer as createViteServer } from "vite";
 import { createApp } from "./app";

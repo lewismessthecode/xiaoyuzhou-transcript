@@ -40,6 +40,8 @@ http://127.0.0.1:5173
 
 ## Credentials
 
+Xiaoyuzhou's web app is very limited and does not expose a normal web login. In practice, these credentials come from the Xiaoyuzhou mobile app's API requests.
+
 The app supports two credential sources:
 
 1. `.env` in this project
@@ -69,6 +71,28 @@ XIAOYUZHOU_DEVICE_ID=<device-id>
 XIAOYUZHOU_DEVICE_PROPERTIES=
 PORT=5173
 HOST=127.0.0.1
+```
+
+How to get the values:
+
+1. Open Xiaoyuzhou on your phone and make sure you are logged in.
+2. Use a local HTTPS debugging proxy such as Proxyman, Charles, or mitmproxy.
+3. Configure your phone to use your Mac as the HTTP/HTTPS proxy.
+4. Install and trust the proxy certificate on your phone so HTTPS requests can be inspected.
+5. In the Xiaoyuzhou app, open any episode page or play an episode.
+6. In the proxy tool, find a request to:
+
+```text
+https://api.xiaoyuzhoufm.com/...
+```
+
+7. Copy these request headers into `.env`:
+
+```text
+x-jike-access-token      -> XIAOYUZHOU_ACCESS_TOKEN
+x-jike-refresh-token     -> XIAOYUZHOU_REFRESH_TOKEN
+x-jike-device-id         -> XIAOYUZHOU_DEVICE_ID
+x-jike-device-properties -> XIAOYUZHOU_DEVICE_PROPERTIES
 ```
 
 Field guide:
@@ -103,6 +127,14 @@ HOST=127.0.0.1
 PORT=5173
 ```
 
+Check whether the app can read your local configuration:
+
+```bash
+npm run check:credentials
+```
+
+This command only prints whether fields are present and their lengths. It does not print token values.
+
 After editing `.env`, restart the dev server:
 
 ```bash
@@ -116,6 +148,8 @@ http://127.0.0.1:5173
 ```
 
 Important: do not commit `.env`. It is already ignored by git.
+
+`npm run dev` loads `.env` automatically.
 
 ### OpenCLI-Compatible File
 
