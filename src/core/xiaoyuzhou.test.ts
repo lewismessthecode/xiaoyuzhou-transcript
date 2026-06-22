@@ -76,6 +76,18 @@ describe("normalizeTranscript", () => {
     ]);
   });
 
+  it("normalizes transcript arrays that use startMs and endMs", () => {
+    expect(
+      normalizeTranscript([
+        { startMs: 0, endMs: 1200, text: "嗯。" },
+        { startMs: 9000, text: "搜索永远是一个最快捷、最方便的一个形式。" }
+      ])
+    ).toEqual([
+      { startMs: 0, endMs: 1200, text: "嗯。" },
+      { startMs: 9000, text: "搜索永远是一个最快捷、最方便的一个形式。" }
+    ]);
+  });
+
   it("skips malformed or empty text segments", () => {
     expect(normalizeTranscript({ data: [{ startAt: 0, text: "  " }, { startAt: 1000 }, { startAt: 2000, text: "有效" }] })).toHaveLength(1);
   });

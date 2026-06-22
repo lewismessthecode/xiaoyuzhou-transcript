@@ -273,11 +273,11 @@ export function normalizeTranscript(payload: unknown): TranscriptSegment[] {
     if (!text) return [];
 
     const startMs = timestampToMs(
-      item.startAt ?? item.startTime ?? item.start ?? item.beginTime ?? item.from ?? item.offset
+      item.startMs ?? item.startAt ?? item.startTime ?? item.start ?? item.beginTime ?? item.from ?? item.offset
     );
     if (startMs === undefined) return [];
 
-    const endValue = item.endAt ?? item.endTime ?? item.end ?? item.finishTime ?? item.to;
+    const endValue = item.endMs ?? item.endAt ?? item.endTime ?? item.end ?? item.finishTime ?? item.to;
     const endMs = timestampToMs(endValue);
     const durationMs = timestampToMs(item.duration);
     const speaker = stringValue(item.speaker ?? item.speakerName ?? item.roleName);
