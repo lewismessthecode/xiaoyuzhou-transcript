@@ -73,20 +73,58 @@ PORT=5173
 HOST=127.0.0.1
 ```
 
-How to get the values:
+How to get the values from iOS:
 
-1. Open Xiaoyuzhou on your phone and make sure you are logged in.
-2. Use a local HTTPS debugging proxy such as Proxyman, Charles, or mitmproxy.
-3. Configure your phone to use your Mac as the HTTP/HTTPS proxy.
-4. Install and trust the proxy certificate on your phone so HTTPS requests can be inspected.
-5. In the Xiaoyuzhou app, open any episode page or play an episode.
-6. In the proxy tool, find a request to:
+The easiest path on iPhone is Proxyman on macOS. Charles or mitmproxy also work, but Proxyman has the least setup friction.
 
-```text
-https://api.xiaoyuzhoufm.com/...
+1. Install and open Proxyman on your Mac.
+2. In Proxyman, enable HTTPS response/request inspection for `api.xiaoyuzhoufm.com`.
+3. Find your Mac's Wi-Fi IP address. In Proxyman this is usually shown in the iOS setup guide, or you can run:
+
+```bash
+ipconfig getifaddr en0
 ```
 
-7. Copy these request headers into `.env`:
+4. On iPhone, connect to the same Wi-Fi as your Mac.
+5. On iPhone, open `Settings -> Wi-Fi -> your current Wi-Fi -> Configure Proxy`.
+6. Choose `Manual`.
+7. Set:
+
+```text
+Server: your Mac Wi-Fi IP, for example 192.168.31.20
+Port:   Proxyman's proxy port, usually 9090
+```
+
+8. On iPhone Safari, open the Proxyman certificate install page shown by Proxyman, usually:
+
+```text
+http://proxy.man/ssl
+```
+
+9. Install the downloaded profile:
+
+```text
+Settings -> General -> VPN & Device Management
+```
+
+10. Trust the certificate:
+
+```text
+Settings -> General -> About -> Certificate Trust Settings
+```
+
+Turn on full trust for the Proxyman certificate.
+
+11. Open Xiaoyuzhou on your iPhone and make sure you are logged in.
+12. Open any episode page, play an episode, or open the transcript panel.
+13. In Proxyman, filter requests by:
+
+```text
+api.xiaoyuzhoufm.com
+```
+
+14. Click one request to `https://api.xiaoyuzhoufm.com/...`, then inspect request headers.
+15. Copy these request headers into `.env`:
 
 ```text
 x-jike-access-token      -> XIAOYUZHOU_ACCESS_TOKEN
@@ -94,6 +132,8 @@ x-jike-refresh-token     -> XIAOYUZHOU_REFRESH_TOKEN
 x-jike-device-id         -> XIAOYUZHOU_DEVICE_ID
 x-jike-device-properties -> XIAOYUZHOU_DEVICE_PROPERTIES
 ```
+
+If you can see the domain but HTTPS bodies/headers are unreadable, the iPhone certificate trust step is usually missing. If the app stops loading while proxying, turn the proxy off after copying the headers.
 
 Field guide:
 
