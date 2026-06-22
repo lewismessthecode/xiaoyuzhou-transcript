@@ -8,7 +8,8 @@ export default defineConfig({
   },
   test: {
     globals: true,
-    environment: "node"
+    environment: "node",
+    setupFiles: ["src/test/setup.ts"]
   },
   build: {
     outDir: "dist/client"

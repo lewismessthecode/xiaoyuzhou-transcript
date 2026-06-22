@@ -1,6 +1,6 @@
 :root {
-  color: #1c1a17;
-  background: #f5f2ec;
+  color: #1f1d1a;
+  background: #f6f3ee;
   font-family:
     ui-sans-serif,
     system-ui,
@@ -18,7 +18,7 @@ body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
-  background: #f5f2ec;
+  background: #f6f3ee;
 }
 
 button,
@@ -29,16 +29,123 @@ textarea {
 
 .app-shell {
   min-height: 100vh;
-  padding: 40px 20px;
+  padding: 32px 20px 56px;
 }
 
-.placeholder-panel {
+.topbar,
+.workspace {
   width: min(760px, 100%);
   margin: 0 auto;
+}
+
+.topbar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 22px;
+}
+
+.workspace {
+  display: grid;
+  gap: 14px;
+}
+
+.input-panel,
+.result-panel,
+.error-panel,
+.progress-panel {
   border: 1px solid #ddd5c7;
   border-radius: 8px;
   background: #fffdfa;
-  padding: 28px;
+}
+
+.input-panel {
+  padding: 22px;
+}
+
+.field-row {
+  display: grid;
+  gap: 8px;
+}
+
+label {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.input-actions {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+}
+
+input {
+  width: 100%;
+  border: 1px solid #cfc5b5;
+  border-radius: 7px;
+  background: #ffffff;
+  color: #1f1d1a;
+  padding: 13px 14px;
+  outline: none;
+}
+
+input:focus,
+button:focus-visible {
+  border-color: #ba541f;
+  box-shadow: 0 0 0 3px rgba(186, 84, 31, 0.18);
+  outline: none;
+}
+
+button {
+  min-height: 42px;
+  border: 1px solid #cfc5b5;
+  border-radius: 7px;
+  background: #fffaf3;
+  color: #1f1d1a;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 14px;
+  font-weight: 700;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.primary-button {
+  border-color: #a94818;
+  background: #b9511b;
+  color: white;
+}
+
+.ghost-button {
+  background: #f7efe4;
+}
+
+.form-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 14px;
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #dccfbc;
+  border-radius: 999px;
+  background: #fffdfa;
+  color: #7e431c;
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 700;
 }
 
 .eyebrow {
@@ -60,4 +167,105 @@ p {
   margin: 0;
   color: #665f55;
   line-height: 1.6;
+}
+
+.progress-panel {
+  position: relative;
+  overflow: hidden;
+  padding: 14px 18px;
+  color: #7e431c;
+  font-weight: 700;
+}
+
+.progress-line {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 45%;
+  height: 3px;
+  background: #b9511b;
+  animation: slide 1s ease-in-out infinite alternate;
+}
+
+.error-panel {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  align-items: center;
+  border-color: #d79b83;
+  background: #fff5ef;
+  padding: 16px;
+}
+
+.result-panel {
+  padding: 0;
+  overflow: hidden;
+}
+
+.result-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  border-bottom: 1px solid #e6ded1;
+  padding: 20px;
+}
+
+.podcast-name,
+.meta-line {
+  font-size: 14px;
+}
+
+h2 {
+  margin: 4px 0 6px;
+  font-size: 22px;
+  line-height: 1.25;
+  letter-spacing: 0;
+}
+
+.toolbar {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.transcript-body {
+  margin: 0;
+  padding: 20px;
+  max-height: 62vh;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: #23201d;
+  background: #fffdfa;
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+@keyframes slide {
+  from {
+    transform: translateX(-20%);
+  }
+  to {
+    transform: translateX(130%);
+  }
+}
+
+@media (max-width: 640px) {
+  .topbar,
+  .form-footer,
+  .result-header {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .input-actions,
+  .toolbar {
+    grid-template-columns: 1fr;
+  }
+
+  .toolbar button {
+    flex: 1 1 44%;
+  }
 }
