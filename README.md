@@ -2,6 +2,8 @@
 
 Local web app for extracting official timestamped transcripts from Xiaoyuzhou episode links.
 
+[中文说明](./README.zh-CN.md)
+
 Paste a single episode URL, and the app returns copyable plain text plus downloadable `.txt` and `.srt` files.
 
 ## What It Does
@@ -73,58 +75,105 @@ PORT=5173
 HOST=127.0.0.1
 ```
 
-How to get the values from iOS:
+### Get Credentials From iOS With Proxyman
 
-The easiest path on iPhone is Proxyman on macOS. Charles or mitmproxy also work, but Proxyman has the least setup friction.
+Xiaoyuzhou's useful API credentials live in the iOS app requests. The easiest way to read them is Proxyman on macOS. Charles and mitmproxy can also work, but Proxyman has the least setup friction for iPhone.
+
+Before you start:
+
+- Your Mac and iPhone must be on the same Wi-Fi.
+- Temporarily turn off iCloud Private Relay or VPN on the iPhone if traffic does not appear.
+- Keep Xiaoyuzhou logged in on the iPhone.
+- Only copy your own account headers. Do not share the values.
+
+#### 1. Configure Proxyman On Mac
 
 1. Install and open Proxyman on your Mac.
-2. In Proxyman, enable HTTPS response/request inspection for `api.xiaoyuzhoufm.com`.
-3. Find your Mac's Wi-Fi IP address. In Proxyman this is usually shown in the iOS setup guide, or you can run:
+2. Keep the Proxyman proxy running. The default proxy port is usually `9090`.
+3. Find your Mac's Wi-Fi IP address. Proxyman often shows this in its iOS setup screen. You can also run:
 
 ```bash
 ipconfig getifaddr en0
 ```
 
-4. On iPhone, connect to the same Wi-Fi as your Mac.
-5. On iPhone, open `Settings -> Wi-Fi -> your current Wi-Fi -> Configure Proxy`.
-6. Choose `Manual`.
-7. Set:
+Example output:
+
+```text
+192.168.31.20
+```
+
+#### 2. Configure iPhone Wi-Fi Proxy
+
+1. On the iPhone, open `Settings -> Wi-Fi`.
+2. Tap the info icon next to your current Wi-Fi.
+3. Scroll to `Configure Proxy`.
+4. Choose `Manual`.
+5. Set:
 
 ```text
 Server: your Mac Wi-Fi IP, for example 192.168.31.20
 Port:   Proxyman's proxy port, usually 9090
 ```
 
-8. On iPhone Safari, open the Proxyman certificate install page shown by Proxyman, usually:
+6. Tap `Save`.
+
+If this is correct, Proxyman should start showing requests from the iPhone.
+
+#### 3. Install And Trust The Proxyman Certificate
+
+1. On iPhone Safari, open the Proxyman certificate install page shown by Proxyman, usually:
 
 ```text
 http://proxy.man/ssl
 ```
 
-9. Install the downloaded profile:
+2. Download the certificate profile.
+3. Install it:
 
 ```text
 Settings -> General -> VPN & Device Management
 ```
 
-10. Trust the certificate:
+4. Trust it:
 
 ```text
 Settings -> General -> About -> Certificate Trust Settings
 ```
 
-Turn on full trust for the Proxyman certificate.
+5. Turn on full trust for the Proxyman certificate.
 
-11. Open Xiaoyuzhou on your iPhone and make sure you are logged in.
-12. Open any episode page, play an episode, or open the transcript panel.
-13. In Proxyman, filter requests by:
+Installing the profile is not enough. The second trust step is required, otherwise Proxyman will only show encrypted `CONNECT` rows.
+
+#### 4. Enable SSL Proxying For Xiaoyuzhou
+
+1. In Proxyman, filter requests by:
 
 ```text
 api.xiaoyuzhoufm.com
 ```
 
-14. Click one request to `https://api.xiaoyuzhoufm.com/...`, then inspect request headers.
-15. Copy these request headers into `.env`:
+2. If you only see an encrypted `CONNECT https://api.xiaoyuzhoufm.com` row, click it.
+3. In the right response panel, click the button like `Enable only this domain`.
+4. Trigger Xiaoyuzhou again on the iPhone.
+
+After SSL proxying is enabled and the iPhone certificate is trusted, you should see real `GET` or `POST` requests instead of only `CONNECT`.
+
+#### 5. Trigger Xiaoyuzhou Requests
+
+On the iPhone:
+
+1. Force close and reopen Xiaoyuzhou if needed.
+2. Open any episode page.
+3. Play the episode for a few seconds.
+4. Open the transcript/caption panel if the episode has one.
+
+Back in Proxyman, select a fresh request to:
+
+```text
+https://api.xiaoyuzhoufm.com/...
+```
+
+Open `Request -> Headers`, then copy these headers into `.env`:
 
 ```text
 x-jike-access-token      -> XIAOYUZHOU_ACCESS_TOKEN
@@ -133,7 +182,24 @@ x-jike-device-id         -> XIAOYUZHOU_DEVICE_ID
 x-jike-device-properties -> XIAOYUZHOU_DEVICE_PROPERTIES
 ```
 
-If you can see the domain but HTTPS bodies/headers are unreadable, the iPhone certificate trust step is usually missing. If the app stops loading while proxying, turn the proxy off after copying the headers.
+`x-jike-device-properties` may be empty or absent in some requests. Fill it if you see it; otherwise leave `XIAOYUZHOU_DEVICE_PROPERTIES=` empty.
+
+#### 6. Turn Off iPhone Proxy After Copying
+
+After you have copied the values:
+
+```text
+Settings -> Wi-Fi -> current Wi-Fi -> Configure Proxy -> Off
+```
+
+This avoids accidentally routing normal iPhone traffic through your Mac later.
+
+#### Proxyman Troubleshooting
+
+- Only `CONNECT` rows appear: trust the certificate under `Certificate Trust Settings`, then enable SSL proxying for `api.xiaoyuzhoufm.com`.
+- No iPhone traffic appears: confirm Mac and iPhone are on the same Wi-Fi, the iPhone proxy server is the Mac Wi-Fi IP, and the port is Proxyman's proxy port.
+- Xiaoyuzhou cannot load: turn off VPN/iCloud Private Relay, then retry. After copying headers, turn the Wi-Fi proxy off.
+- Headers are missing on one request: click another `api.xiaoyuzhoufm.com` request. Auth headers may not be present on every request.
 
 Field guide:
 
