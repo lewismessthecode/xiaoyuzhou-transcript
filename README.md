@@ -1,69 +1,66 @@
-# Xiaoyuzhou Transcript
+# 小宇宙 Transcript
 
-Local web app for extracting official timestamped transcripts from Xiaoyuzhou episode links.
+一个本地网页工具：粘贴小宇宙单集链接，读取小宇宙官方字幕，并导出带时间戳的完整 transcript。
 
-[中文说明](./README.zh-CN.md)
+[English README](./README.en.md)
 
-Paste a single episode URL, and the app returns copyable plain text plus downloadable `.txt` and `.srt` files.
+输入：
 
-## What It Does
+```text
+https://www.xiaoyuzhoufm.com/episode/...
+```
 
-- Reads public episode metadata from `https://www.xiaoyuzhoufm.com/episode/...`.
-- Uses your own Xiaoyuzhou credentials locally to call the official transcript endpoint.
-- Formats transcript lines like:
+输出：
 
 ```text
 [00:09] 搜索永远是一个最快捷、最方便的一个形式。
 [01:02] 我们做 GEO 其实就是去干预 AI 的一个检索分析过程。
 ```
 
-This version does not run ASR. If Xiaoyuzhou does not have an official transcript for an episode, the app reports that clearly.
+网页里可以直接复制 transcript，也可以下载 `.txt` 或 `.srt`。
 
-## Quick Start
+## 功能
 
-Requirements:
+- 从小宇宙公开单集页读取 episode metadata。
+- 使用你自己的小宇宙登录凭证，在本机调用小宇宙官方字幕接口。
+- 输出纯文本+时间戳 transcript。
+- 不做 ASR。某个节目如果没有小宇宙官方字幕，工具会明确提示。
 
-- Node.js 22 or newer
-- Xiaoyuzhou account credentials from your own logged-in session
+## 快速开始
 
-Install and run:
+要求：
+
+- Node.js 22 或更新版本
+- 一份来自你自己小宇宙 iOS App 登录状态的 API 凭证
+
+安装：
 
 ```bash
 npm install
 cp .env.example .env
+```
+
+启动：
+
+```bash
 npm run dev
 ```
 
-Open:
+打开：
 
 ```text
 http://127.0.0.1:5173
 ```
 
-## Credentials
+## 配置 `.env`
 
-Xiaoyuzhou's web app is very limited and does not expose a normal web login. In practice, these credentials come from the Xiaoyuzhou mobile app's API requests.
-
-The app supports two credential sources:
-
-1. `.env` in this project
-2. OpenCLI-compatible credential file at:
-
-```text
-~/.opencli/xiaoyuzhou.json
-```
-
-Use `.env` first if you are setting this up manually.
-
-### `.env` Setup
-
-Create `.env` from the example:
+先复制示例文件：
 
 ```bash
 cp .env.example .env
 ```
 
-Then fill it like this:
+然后把 `.env` 填成这样：
 
 ```bash
 XIAOYUZHOU_ACCESS_TOKEN=<access-token>
@@ -75,145 +72,19 @@ PORT=5173
 HOST=127.0.0.1
 ```
 
-### Get Credentials From iOS With Proxyman
+字段说明：
 
-Xiaoyuzhou's useful API credentials live in the iOS app requests. The easiest way to read them is Proxyman on macOS. Charles and mitmproxy can also work, but Proxyman has the least setup friction for iPhone.
-
-Before you start:
-
-- Your Mac and iPhone must be on the same Wi-Fi.
-- Temporarily turn off iCloud Private Relay or VPN on the iPhone if traffic does not appear.
-- Keep Xiaoyuzhou logged in on the iPhone.
-- Only copy your own account headers. Do not share the values.
-
-#### 1. Configure Proxyman On Mac
-
-1. Install and open Proxyman on your Mac.
-2. Keep the Proxyman proxy running. The default proxy port is usually `9090`.
-3. Find your Mac's Wi-Fi IP address. Proxyman often shows this in its iOS setup screen. You can also run:
-
-```bash
-ipconfig getifaddr en0
-```
-
-Example output:
-
-```text
-192.168.31.20
-```
-
-#### 2. Configure iPhone Wi-Fi Proxy
-
-1. On the iPhone, open `Settings -> Wi-Fi`.
-2. Tap the info icon next to your current Wi-Fi.
-3. Scroll to `Configure Proxy`.
-4. Choose `Manual`.
-5. Set:
-
-```text
-Server: your Mac Wi-Fi IP, for example 192.168.31.20
-Port:   Proxyman's proxy port, usually 9090
-```
-
-6. Tap `Save`.
-
-If this is correct, Proxyman should start showing requests from the iPhone.
-
-#### 3. Install And Trust The Proxyman Certificate
-
-1. On iPhone Safari, open the Proxyman certificate install page shown by Proxyman, usually:
-
-```text
-http://proxy.man/ssl
-```
-
-2. Download the certificate profile.
-3. Install it:
-
-```text
-Settings -> General -> VPN & Device Management
-```
-
-4. Trust it:
-
-```text
-Settings -> General -> About -> Certificate Trust Settings
-```
-
-5. Turn on full trust for the Proxyman certificate.
-
-Installing the profile is not enough. The second trust step is required, otherwise Proxyman will only show encrypted `CONNECT` rows.
-
-#### 4. Enable SSL Proxying For Xiaoyuzhou
-
-1. In Proxyman, filter requests by:
-
-```text
-api.xiaoyuzhoufm.com
-```
-
-2. If you only see an encrypted `CONNECT https://api.xiaoyuzhoufm.com` row, click it.
-3. In the right response panel, click the button like `Enable only this domain`.
-4. Trigger Xiaoyuzhou again on the iPhone.
-
-After SSL proxying is enabled and the iPhone certificate is trusted, you should see real `GET` or `POST` requests instead of only `CONNECT`.
-
-#### 5. Trigger Xiaoyuzhou Requests
-
-On the iPhone:
-
-1. Force close and reopen Xiaoyuzhou if needed.
-2. Open any episode page.
-3. Play the episode for a few seconds.
-4. Open the transcript/caption panel if the episode has one.
-
-Back in Proxyman, select a fresh request to:
-
-```text
-https://api.xiaoyuzhoufm.com/...
-```
-
-Open `Request -> Headers`, then copy these headers into `.env`:
-
-```text
-x-jike-access-token      -> XIAOYUZHOU_ACCESS_TOKEN
-x-jike-refresh-token     -> XIAOYUZHOU_REFRESH_TOKEN
-x-jike-device-id         -> XIAOYUZHOU_DEVICE_ID
-x-jike-device-properties -> XIAOYUZHOU_DEVICE_PROPERTIES
-```
-
-`x-jike-device-properties` may be empty or absent in some requests. Fill it if you see it; otherwise leave `XIAOYUZHOU_DEVICE_PROPERTIES=` empty.
-
-#### 6. Turn Off iPhone Proxy After Copying
-
-After you have copied the values:
-
-```text
-Settings -> Wi-Fi -> current Wi-Fi -> Configure Proxy -> Off
-```
-
-This avoids accidentally routing normal iPhone traffic through your Mac later.
-
-#### Proxyman Troubleshooting
-
-- Only `CONNECT` rows appear: trust the certificate under `Certificate Trust Settings`, then enable SSL proxying for `api.xiaoyuzhoufm.com`.
-- No iPhone traffic appears: confirm Mac and iPhone are on the same Wi-Fi, the iPhone proxy server is the Mac Wi-Fi IP, and the port is Proxyman's proxy port.
-- Xiaoyuzhou cannot load: turn off VPN/iCloud Private Relay, then retry. After copying headers, turn the Wi-Fi proxy off.
-- Headers are missing on one request: click another `api.xiaoyuzhoufm.com` request. Auth headers may not be present on every request.
-
-Field guide:
-
-| Field | Required | What to put |
+| 字段 | 是否建议填写 | 说明 |
 | --- | --- | --- |
-| `XIAOYUZHOU_ACCESS_TOKEN` | Recommended | The current `x-jike-access-token` from your own Xiaoyuzhou session. It may expire quickly. |
-| `XIAOYUZHOU_REFRESH_TOKEN` | Recommended | The `x-jike-refresh-token`. If this is present, the app can refresh expired access tokens. |
-| `XIAOYUZHOU_EXPIRES_AT` | Optional | Token expiry timestamp in milliseconds. Leave empty if unsure. |
-| `XIAOYUZHOU_DEVICE_ID` | Recommended | The `x-jike-device-id` associated with the session. |
-| `XIAOYUZHOU_DEVICE_PROPERTIES` | Optional | The `x-jike-device-properties` header value. Leave empty if you do not have it. |
-| `PORT` | Optional | Local server port. Default is `5173`. |
-| `HOST` | Optional | Keep `127.0.0.1` for local-only access. |
+| `XIAOYUZHOU_ACCESS_TOKEN` | 建议 | 来自请求 header `x-jike-access-token`。可能很快过期。 |
+| `XIAOYUZHOU_REFRESH_TOKEN` | 强烈建议 | 来自请求 header `x-jike-refresh-token`。有它才能自动刷新 access token。 |
+| `XIAOYUZHOU_EXPIRES_AT` | 可空 | token 过期时间，毫秒时间戳。不知道就留空。 |
+| `XIAOYUZHOU_DEVICE_ID` | 建议 | 来自请求 header `x-jike-device-id`。 |
+| `XIAOYUZHOU_DEVICE_PROPERTIES` | 可空 | 来自请求 header `x-jike-device-properties`。没有就留空。 |
+| `PORT` | 可空 | 本地端口，默认 `5173`。 |
+| `HOST` | 建议保留 | 默认 `127.0.0.1`，只允许本机访问。 |
 
-Minimum practical setup:
+最小可用配置：
 
 ```bash
 XIAOYUZHOU_REFRESH_TOKEN=<refresh-token>
@@ -222,7 +93,7 @@ HOST=127.0.0.1
 PORT=5173
 ```
 
-Best setup:
+最佳配置：
 
 ```bash
 XIAOYUZHOU_ACCESS_TOKEN=<access-token>
@@ -233,35 +104,189 @@ HOST=127.0.0.1
 PORT=5173
 ```
 
-Check whether the app can read your local configuration:
+填完后检查：
 
 ```bash
 npm run check:credentials
 ```
 
-This command only prints whether fields are present and their lengths. It does not print token values.
+这个命令只会显示字段是否存在和长度，不会打印 token 原文。
 
-After editing `.env`, restart the dev server:
+## 用 Proxyman 从 iOS 获取小宇宙凭证
+
+小宇宙网页端没有完整登录能力，所以凭证要从手机 App 的 API 请求里拿。推荐用 macOS 上的 Proxyman 抓 iPhone 请求。Charles 或 mitmproxy 也可以，但 Proxyman 对 iOS 最省心。
+
+开始前确认：
+
+- Mac 和 iPhone 连接同一个 Wi-Fi。
+- iPhone 上的小宇宙已经登录。
+- 如果 iPhone 开了 VPN 或 iCloud Private Relay，先临时关闭。
+- 这些 token 是你自己的账号凭证，不要发给别人，不要提交到 Git。
+
+### 1. 在 Mac 上准备 Proxyman
+
+1. 安装并打开 Proxyman。
+2. 确认 Proxyman 正在监听代理端口，默认通常是 `9090`。
+3. 找到 Mac 的 Wi-Fi IP。Proxyman 的 iOS setup 页面通常会显示，也可以运行：
+
+```bash
+ipconfig getifaddr en0
+```
+
+如果输出：
+
+```text
+192.168.31.20
+```
+
+后面 iPhone 代理里的 Server 就填这个。
+
+### 2. 在 iPhone 上设置 Wi-Fi 代理
+
+1. 打开 `设置 -> Wi-Fi`。
+2. 点当前 Wi-Fi 右边的信息按钮。
+3. 滚到最下面，点 `配置代理`。
+4. 选择 `手动`。
+5. 填：
+
+```text
+服务器: 你的 Mac Wi-Fi IP，例如 192.168.31.20
+端口:   Proxyman 代理端口，通常是 9090
+```
+
+6. 点保存。
+
+这一步正确的话，Proxyman 里应该开始出现来自 iPhone 的请求。
+
+### 3. 在 iPhone 上安装并信任 Proxyman 证书
+
+1. 在 iPhone Safari 打开 Proxyman 提示的证书安装地址，通常是：
+
+```text
+http://proxy.man/ssl
+```
+
+2. 下载描述文件。
+3. 安装描述文件：
+
+```text
+设置 -> 通用 -> VPN与设备管理
+```
+
+4. 信任证书：
+
+```text
+设置 -> 通用 -> 关于本机 -> 证书信任设置
+```
+
+5. 打开 Proxyman 证书的完整信任。
+
+只安装描述文件还不够，一定要做“证书信任设置”这一步。否则 Proxyman 只能看到加密的 `CONNECT`，看不到 headers。
+
+### 4. 为小宇宙域名开启 SSL Proxying
+
+1. 在 Proxyman 里筛选：
+
+```text
+api.xiaoyuzhoufm.com
+```
+
+2. 如果只看到一行 `CONNECT https://api.xiaoyuzhoufm.com`，点中它。
+3. 在右侧响应面板里点类似 `Enable only this domain` / `仅启用此域` 的按钮。
+4. 回到 iPhone 重新操作小宇宙。
+
+开启 SSL Proxying 并信任证书后，Proxyman 里应该能看到真实的 `GET` / `POST` 请求，而不只是 `CONNECT`。
+
+### 5. 触发小宇宙请求并复制 headers
+
+在 iPhone 上：
+
+1. 必要时先强制退出并重新打开小宇宙。
+2. 打开任意节目单集。
+3. 播放几秒。
+4. 如果这个节目有字幕，打开字幕面板。
+
+回到 Proxyman，找新的请求：
+
+```text
+https://api.xiaoyuzhoufm.com/...
+```
+
+点开后进入：
+
+```text
+Request -> Headers
+```
+
+复制这些 header 到 `.env`：
+
+```text
+x-jike-access-token      -> XIAOYUZHOU_ACCESS_TOKEN
+x-jike-refresh-token     -> XIAOYUZHOU_REFRESH_TOKEN
+x-jike-device-id         -> XIAOYUZHOU_DEVICE_ID
+x-jike-device-properties -> XIAOYUZHOU_DEVICE_PROPERTIES
+```
+
+有些请求可能没有所有 headers，换一个 `api.xiaoyuzhoufm.com` 请求看。`x-jike-device-properties` 如果没有，可以先让 `.env` 里保持空。
+
+### 6. 复制完后关闭 iPhone 代理
+
+复制完 token 后，建议立刻关闭 iPhone Wi-Fi 代理：
+
+```text
+设置 -> Wi-Fi -> 当前 Wi-Fi -> 配置代理 -> 关闭
+```
+
+这样后续 iPhone 正常流量就不会继续经过 Mac。
+
+## 验证配置
+
+填好 `.env` 后运行：
+
+```bash
+npm run check:credentials
+```
+
+你应该看到类似：
+
+```text
+.env access token: set (...)
+.env refresh token: set (...)
+.env device id: set (...)
+```
+
+然后重启服务：
 
 ```bash
 npm run dev
 ```
 
-Then open:
+打开：
 
 ```text
 http://127.0.0.1:5173
 ```
 
-Important: do not commit `.env`. It is already ignored by git.
+粘贴小宇宙单集链接，点击 `Extract transcript`。
 
-`npm run dev` loads `.env` automatically.
+## Proxyman 常见问题
 
-### OpenCLI-Compatible File
+- 只看到 `CONNECT`：通常是 iPhone 没有完整信任 Proxyman 证书，或者没有给 `api.xiaoyuzhoufm.com` 开 SSL Proxying。
+- Proxyman 看不到 iPhone 请求：确认 Mac 和 iPhone 在同一个 Wi-Fi，iPhone 代理服务器填的是 Mac Wi-Fi IP，端口是 Proxyman 端口。
+- 小宇宙加载失败：临时关闭 iPhone VPN / iCloud Private Relay，复制完 headers 后关闭 Wi-Fi 代理。
+- 某个请求里没有 token：换另一个 `api.xiaoyuzhoufm.com` 请求，Auth headers 不一定每个请求都有。
+- `小宇宙凭证无效或已过期`：重新抓一次 headers，尤其是 refresh token。
+- `官方字幕为空或格式暂不支持`：请先更新到最新代码；当前版本已支持真实字幕里的 `startMs/endMs` 字段。
 
-If you already use OpenCLI, this app can read the same file:
+## OpenCLI 兼容凭证文件
 
-OpenCLI-compatible JSON:
+如果你已经用 OpenCLI 保存过小宇宙凭证，本工具也会读取：
+
+```text
+~/.opencli/xiaoyuzhou.json
+```
+
+格式：
 
 ```json
 {
@@ -273,33 +298,25 @@ OpenCLI-compatible JSON:
 }
 ```
 
-`refresh_token` is recommended. Xiaoyuzhou access tokens can expire quickly, and the app refreshes them when possible.
+## 隐私和安全
 
-## Privacy
+- 服务默认绑定 `127.0.0.1`，只允许本机访问。
+- token 只在本地 server 使用，不会返回到浏览器响应里。
+- transcript 默认不写入磁盘，除非你手动点击下载。
+- `.env` 已被 `.gitignore` 忽略，不要手动提交它。
+- 不建议把服务暴露到公网或局域网，除非你自己加鉴权。
 
-- The server binds to `127.0.0.1` by default.
-- Tokens stay server-side and are never returned to the browser.
-- Transcript output is not written to disk by default.
-- `.env`, credential files, transcript exports, logs, and build output are ignored by git.
-
-Do not expose this server on a public network unless you add authentication and understand the risks.
-
-## Troubleshooting
-
-- `Credentials are missing`: fill `.env` or create `~/.opencli/xiaoyuzhou.json`.
-- `小宇宙凭证无效或已过期`: refresh your Xiaoyuzhou credentials.
-- `该单集没有可用官方字幕`: the episode may not have Xiaoyuzhou official captions.
-- `无法读取小宇宙页面里的 episode metadata`: the pasted URL may be invalid, private, removed, or Xiaoyuzhou changed its page shape.
-
-## Scripts
+## 常用命令
 
 ```bash
-npm run dev      # local app at 127.0.0.1:5173
-npm test         # unit/API/UI tests
-npm run build    # TypeScript check and production build
-npm start        # serve production build after npm run build
+npm run dev               # 启动本地网页
+npm run check:credentials # 检查凭证是否被读取，不打印 token
+npm test                  # 跑测试
+npm run build             # TypeScript 检查 + 生产构建
+npm start                 # serve 生产构建
+npm run scan:secrets      # 扫描明显误提交的 token
 ```
 
-## Notes
+## 说明
 
-This relies on Xiaoyuzhou internal mobile-style endpoints. It is intended as a local self-use tool and may break if Xiaoyuzhou changes its API or access policy.
+这个工具依赖小宇宙内部 mobile-style API，不是公开稳定 API。它适合本地自用。如果小宇宙修改接口、headers 或访问策略，工具可能需要更新。
